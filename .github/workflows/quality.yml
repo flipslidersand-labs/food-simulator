@@ -10,7 +10,7 @@ jobs:
   quality:
     uses: flipslidersand-labs/qa-workflows/.github/workflows/node-test.yml@main
     with:
-      node-version: "20"
+      node-version: "22"
       package-manager: "npm"
       test-script: "test"
       # テストファイル未整備のため lint/build ゲートのみ
