@@ -4,6 +4,16 @@ Release type: `site`
 
 一人暮らしを始める人向けの食事費シミュレーター。外食・弁当・自炊の1ヶ月の食費を比較し、自炊で本当に節約できるのかが一目でわかります。
 
+## Status / 現状
+
+- Updated: 2026-12-26
+- Stage: Compares food costs, saves each month, and estimates living costs including rent. Published on GitHub Pages. The last feature was added in July 2026.
+- Next: Review draft PR #17 (move CI to Node 22) and draft PR #16 (add a changelog). No new features are planned.
+
+- 更新日: 2026-12-26
+- 段階: 食費の比較、月ごとの保存、家賃などを含む生活費の計算ができ、GitHub Pages で公開した。機能の追加は 2026年7月が最後。
+- 次にやること: CI の Node を 22 に上げる下書き PR #17 と、変更履歴を足す下書き PR #16 を確認する。新機能の予定はない。
+
 ## 特徴
 
 - **30日間のシミュレーション** — カレンダー形式で毎日の食事を選択
