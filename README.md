@@ -4,6 +4,17 @@ Release type: `site`
 
 一人暮らしを始める人向けの食事費シミュレーター。外食・弁当・自炊の1ヶ月の食費を比較し、自炊で本当に節約できるのかが一目でわかります。
 
+## Status / 現状
+
+- Updated / 更新日: 2026-12-27
+- Stage / 段階: A food-cost simulator set up for GitHub Pages; the last app feature was added on 2026-07-04, and there are no test files. / GitHub Pages で公開する設定の食費シミュレーター。アプリの機能追加は 2026-07-04 が最後で、テストファイルは無い。
+- Next / 次にやること: Fix CSV export and day counts for months that do not have 30 days, and review open PRs #16, #17 and #18. / 30 日でない月の CSV 出力と日数表示を直し、open の PR #16・#17・#18 を確認する。
+
+## Analysis / 分析
+
+- [Analysis](docs/analysis.md) (Japanese): guidelines for changes, assessment, and improvements / 改修の指針・観点別の評価・改善点
+- [Metrics](docs/metrics.csv): weekly commits, pull requests, and issues / 週ごとのコミット・PR・Issue など
+
 ## 特徴
 
 - **30日間のシミュレーション** — カレンダー形式で毎日の食事を選択
