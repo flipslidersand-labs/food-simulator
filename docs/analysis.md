@@ -11,7 +11,7 @@
 - 日数を扱う変更では `30` を直接書かず、`src/App.svelte` の `totalDays`(その月の日数)を使う。`src/domain/quickSim.js` の `SIM_DAYS`(30 日)は月を選ばない目安の計算なので、合わせて変えるかは別に決める。
 - 計算は `src/domain/`、保存の読み書きは `src/storage.js` に置き、`.svelte` には表示と入力だけを書く。画面の中で合計を計算し直さない。
 - `src/` は Web 版と iPhone アプリ(`ios/`、Capacitor)で共用する。端末ごとの違いは `src/saveFile.js` のような 1 ファイルに閉じ込める。`appId` は App Store に出した後は変えられない。
-- メニューの価格は `src/data/menus.json`、家賃は `src/data/rent.json` を直す。価格を変えたら README の「食事メニュー」も直す。`localStorage` のキー(`fs_meals_年-月`・`fs_quicksim`・`fs_living`)と保存する形は、移す処理なしに変えない。利用者の保存済みの記録が読めなくなる。
+- メニューの価格は `src/data/menus.json`、家賃は `src/data/rent.json` を直す。価格を変えたら README の「食事メニュー」も直す。保存先は Web が `localStorage`、iPhone アプリが Preferences(UserDefaults)。キー(`fs_meals_年-月`・`fs_quicksim`・`fs_living`)と保存する形は、移す処理なしに変えない。利用者の保存済みの記録が読めなくなる。
 - Quality の成功だけを、動作が正しい根拠にしない。テストは動くが、確かめているのは日数と CSV・月の切り替え・カテゴリ別の金額・README の価格表・かんたんシミュレーションと生活費の計算だけ。
 
 ## 観点別の評価
