@@ -1,39 +1,10 @@
 <script>
-  export let meals = {}
-  export let totalDays = 30
+  // domain/meals.js の summarizeMeals の結果
+  export let summary
+  export let totalDays
 
-  const mealCost = (m) => m.cost + (m.drink?.cost ?? 0)
-  $: selectedDays = Object.keys(meals).length
-  $: totalCost = Object.values(meals).reduce((sum, m) => sum + mealCost(m), 0)
-  $: drinkCost = Object.values(meals).reduce(
-    (sum, m) => sum + (m.drink?.cost ?? 0),
-    0
-  )
-  $: avgCost = selectedDays > 0 ? Math.round(totalCost / selectedDays) : 0
-  $: monthlyIfAllRamen = totalDays * 1000
-
-  // meals が変わるたびに 0 から数え直す(前回の値に足さない)
-  $: categoryCosts = Object.values(meals).reduce(
-    (costs, meal) => {
-      costs[meal.category] += mealCost(meal)
-      return costs
-    },
-    { '外食': 0, 'コンビニ弁当': 0, '自炊': 0 }
-  )
-
-  $: savings = monthlyIfAllRamen - totalCost
-
-  $: maxCost = Math.max(
-    categoryCosts['外食'] || 0,
-    categoryCosts['コンビニ弁当'] || 0,
-    categoryCosts['自炊'] || 0
-  )
-
-  const colors = {
-    '外食': '#ff6b6b',
-    'コンビニ弁当': '#ffd43b',
-    '自炊': '#51cf66'
-  }
+  $: ({ selectedDays, totalCost, drinkCost, avgCost, ramenTotal, savings, byCategory } = summary)
+  $: maxCost = Math.max(...byCategory.map((c) => c.cost))
 </script>
 
 <div class="statistics">
@@ -65,7 +36,7 @@
       <div class="stat-label">節約額（ラーメン毎日vs実際）</div>
       <div class="stat-value savings-value">¥{savings.toLocaleString()}</div>
       <div class="stat-sub">
-        毎日ラーメン: ¥{monthlyIfAllRamen.toLocaleString()} → 実際: ¥{totalCost.toLocaleString()}
+        毎日ラーメン: ¥{ramenTotal.toLocaleString()} → 実際: ¥{totalCost.toLocaleString()}
       </div>
     </div>
   </div>
@@ -74,12 +45,10 @@
     <div class="breakdown">
       <h3>食事カテゴリ別 支出と頻度</h3>
       <div class="breakdown-items">
-        {#each Object.entries(colors) as [category, color]}
-          {@const cost = categoryCosts[category]}
-          {@const count = Object.values(meals).filter(m => m.category === category).length}
+        {#each byCategory as { name, color, count, cost }}
           <div class="breakdown-item">
             <div class="item-info">
-              <div class="item-name">{category}</div>
+              <div class="item-name">{name}</div>
               <div class="item-stats">
                 <span class="count">{count}日</span>
                 <span class="cost">¥{cost.toLocaleString()}</span>
@@ -99,14 +68,12 @@
     <div class="pie-chart">
       <h3>食事パターン分析</h3>
       <div class="analysis-summary">
-        {#each Object.entries(colors) as [cat, color]}
-          {@const count = Object.values(meals).filter(m => m.category === cat).length}
-          {@const percent = selectedDays > 0 ? Math.round((count / selectedDays) * 100) : 0}
+        {#each byCategory as { name, color, count, percent }}
           {#if count > 0}
             <div class="analysis-row">
               <div class="analysis-label">
                 <span class="dot" style="background-color: {color}"></span>
-                <strong>{cat}</strong>
+                <strong>{name}</strong>
               </div>
               <div class="analysis-data">
                 <span class="count">{count}日</span>

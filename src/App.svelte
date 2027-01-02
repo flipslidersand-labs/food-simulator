@@ -3,25 +3,18 @@
   import Statistics from './lib/Statistics.svelte'
   import QuickSim from './lib/QuickSim.svelte'
   import LivingCost from './lib/LivingCost.svelte'
-  import { buildMealsCsv } from './lib/mealsCsv.js'
-
-  function loadMeals(y, m) {
-    try { return JSON.parse(localStorage.getItem(`fs_meals_${y}-${m}`) ?? '{}') } catch { return {} }
-  }
+  import { buildMealsCsv } from './domain/mealsCsv.js'
+  import { clampToMonth, daysInMonth, summarizeMeals } from './domain/meals.js'
+  import { loadMeals, saveMeals } from './storage.js'
 
   let year = 2026
   let month = 7
   let meals = loadMeals(year, month)
   let quickSimCost = 0
 
-  $: totalDays = new Date(year, month, 0).getDate()
-  $: selectedDays = Object.keys(meals).length
-  $: totalCost = Object.values(meals).reduce(
-    (sum, m) => sum + m.cost + (m.drink?.cost ?? 0),
-    0
-  )
-  $: savings = totalDays * 1000 - totalCost
-  $: localStorage.setItem(`fs_meals_${year}-${month}`, JSON.stringify(meals))
+  $: totalDays = daysInMonth(year, month)
+  $: summary = summarizeMeals(meals, totalDays)
+  $: saveMeals(year, month, meals)
 
   function switchMonth(y, m) {
     year = y
@@ -41,20 +34,16 @@
 
   function reset() {
     meals = {}
-    localStorage.removeItem(`fs_meals_${year}-${month}`)
   }
 
   function applySimulation(newMeals) {
     // かんたんシミュレーションは 30 日固定なので、短い月では月末を超える分を落とす
-    meals = Object.fromEntries(
-      Object.entries(newMeals).filter(([day]) => Number(day) < totalDays)
-    )
+    meals = clampToMonth(newMeals, totalDays)
   }
 
   function exportCSV() {
     try {
-      const selectedDays = Object.keys(meals).length
-      if (selectedDays === 0) {
+      if (summary.selectedDays === 0) {
         alert('まずカレンダーから食事を選んでください')
         return
       }
@@ -85,15 +74,15 @@
   <div class="summary-bar">
     <div class="summary-item">
       <span class="summary-label">入力</span>
-      <span class="summary-value">{selectedDays} / {totalDays}日</span>
+      <span class="summary-value">{summary.selectedDays} / {totalDays}日</span>
     </div>
     <div class="summary-item">
       <span class="summary-label">合計</span>
-      <span class="summary-value cost">¥{totalCost.toLocaleString()}</span>
+      <span class="summary-value cost">¥{summary.totalCost.toLocaleString()}</span>
     </div>
     <div class="summary-item">
       <span class="summary-label">毎日ラーメン比</span>
-      <span class="summary-value savings">¥{savings.toLocaleString()} おトク</span>
+      <span class="summary-value savings">¥{summary.savings.toLocaleString()} おトク</span>
     </div>
   </div>
 
@@ -127,9 +116,9 @@
 
   <Calendar bind:meals {year} {month} {totalDays} />
 
-  <Statistics {meals} {totalDays} />
+  <Statistics {summary} {totalDays} />
 
-  <LivingCost calendarCost={totalCost} {quickSimCost} />
+  <LivingCost calendarCost={summary.totalCost} {quickSimCost} />
 
   <footer>
     <p>
