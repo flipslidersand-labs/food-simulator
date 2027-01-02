@@ -12,6 +12,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 ## [Unreleased]
 
 ### Added
+- The web version can be added to the home screen with its own icon and opens full screen; there, CSV export uses the share sheet.
 - Svelte app that simulates one month of food costs for eating out, bento and home cooking.
 - Quick simulation screen and an always-visible summary bar.
 - Monthly living cost simulation with rent, utilities and telecom costs.
