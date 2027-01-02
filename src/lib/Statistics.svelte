@@ -12,17 +12,14 @@
   $: avgCost = selectedDays > 0 ? Math.round(totalCost / selectedDays) : 0
   $: monthlyIfAllRamen = totalDays * 1000
 
-  $: categoryCosts = {
-    '外食': 0,
-    'コンビニ弁当': 0,
-    '自炊': 0
-  }
-
-  $: {
-    Object.values(meals).forEach(meal => {
-      categoryCosts[meal.category] += mealCost(meal)
-    })
-  }
+  // meals が変わるたびに 0 から数え直す(前回の値に足さない)
+  $: categoryCosts = Object.values(meals).reduce(
+    (costs, meal) => {
+      costs[meal.category] += mealCost(meal)
+      return costs
+    },
+    { '外食': 0, 'コンビニ弁当': 0, '自炊': 0 }
+  )
 
   $: savings = monthlyIfAllRamen - totalCost
 
@@ -45,9 +42,9 @@
   <div class="stats-grid">
     <div class="stat-card">
       <div class="stat-label">入力済み日数</div>
-      <div class="stat-value">{selectedDays} / 30 日</div>
+      <div class="stat-value">{selectedDays} / {totalDays} 日</div>
       <div class="stat-progress">
-        <div class="progress-bar" style="width: {(selectedDays / 30) * 100}%"></div>
+        <div class="progress-bar" style="width: {(selectedDays / totalDays) * 100}%"></div>
       </div>
     </div>
 
