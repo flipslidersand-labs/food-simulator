@@ -8,7 +8,7 @@ Release type: `site`
 
 - Updated / 更新日: 2027-01-03
 - Stage / 段階: A food-cost simulator set up for GitHub Pages; the last app feature was added on 2026-07-04, and a small test suite runs in CI. / GitHub Pages で公開する設定の食費シミュレーター。アプリの機能追加は 2026-07-04 が最後で、少数のテストが CI で動く。
-- Next / 次にやること: Review open PRs #16 and #17, and move the deploy workflow off Node 20. / open の PR #16・#17 を確認し、配信の workflow を Node 20 から上げる。
+- Next / 次にやること: Add tests for the living-cost and quick-simulation calculations. / 生活費とかんたんシミュレーションの計算のテストを足す。
 
 ## Analysis / 分析
 
