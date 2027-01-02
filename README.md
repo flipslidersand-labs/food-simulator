@@ -60,6 +60,10 @@ npm run build
 
 `dist/` に本番用ファイルが生成されます。
 
+### ホーム画面に追加(Web 版)
+
+iPhone の Safari でデモを開き、共有ボタンから「ホーム画面に追加」を選ぶと、全画面で開けます(iOS 16.4 以上、通信が必要)。アイコンは `ios/icon.svg` から作っています。
+
 ### iPhone アプリ
 
 画面は Web 版と同じものを [Capacitor](https://capacitorjs.com/) で包んでいます。Node 24 以上と、Xcode の入った Mac が必要です。対象は iOS 16.0 以上(iPhone 8・iPhone X 以降)です。
