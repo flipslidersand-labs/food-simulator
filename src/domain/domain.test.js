@@ -1,10 +1,15 @@
 import { expect, test } from 'vitest'
 import { livingCost } from './livingCost.js'
 import { buildSimMeals, simulate } from './quickSim.js'
-import { summarizeMeals } from './meals.js'
+import { localDate, summarizeMeals } from './meals.js'
 
 // 平均: 外食 990 / コンビニ弁当 625 / 自炊 204 / 買う飲み物 147
 const days = { 外食: 5, コンビニ弁当: 10, 自炊: 15 }
+
+test('ファイル名の日付は、端末の時刻の日付になる', () => {
+  expect(localDate(new Date(2027, 0, 3, 0, 30))).toBe('2027-01-03')
+  expect(localDate(new Date(2027, 0, 3, 23, 30))).toBe('2027-01-03')
+})
 
 test('かんたんシミュレーションの合計と、全部外食との差', () => {
   expect(simulate(days, 10)).toEqual({

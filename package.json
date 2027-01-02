@@ -13,11 +13,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "ios:sync": "vite build --mode ios && cap sync ios",
     "preview": "vite preview",
     "test": "vitest",
     "test:ui": "vitest --ui"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
     "@sveltejs/vite-plugin-svelte": "^7.1.2",
     "@testing-library/svelte": "^5.4.2",
     "@testing-library/user-event": "^14.6.1",
@@ -26,5 +28,11 @@
     "svelte": "^5.56.4",
     "vite": "^8.1.1",
     "vitest": "^4.1.9"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/share": "^9.0.3"
   }
 }

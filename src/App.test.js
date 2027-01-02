@@ -13,6 +13,7 @@ const barWidth = () => document.querySelector('.progress-bar').style.width
 
 let exported
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 6, 15) })
   localStorage.clear()
   exported = undefined
   URL.createObjectURL = vi.fn((blob) => {
@@ -25,6 +26,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  vi.useRealTimers()
 })
 
 const readBlob = (blob) =>
@@ -35,7 +37,7 @@ const readBlob = (blob) =>
     reader.readAsText(blob)
   })
 
-// 初期表示は 2026年7月
+// 今日を 2026年7月15日にしているので、初期表示は 2026年7月
 async function goBack(user, months) {
   for (let i = 0; i < months; i++) await user.click(screen.getByText('‹'))
 }

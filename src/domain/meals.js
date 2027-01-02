@@ -9,6 +9,10 @@ const ramenCost = menus.categories.flatMap((c) => c.items).find((i) => i.id === 
 
 export const daysInMonth = (year, month) => new Date(year, month, 0).getDate()
 
+// 端末の時刻での YYYY-MM-DD(toISOString は UTC なので、日本の朝は前日になる)
+export const localDate = (d) =>
+  [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+
 export const mealCost = (meal) => meal.cost + (meal.drink?.cost ?? 0)
 
 export function summarizeMeals(meals, totalDays) {
