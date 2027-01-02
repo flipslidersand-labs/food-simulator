@@ -6,9 +6,9 @@ Release type: `site`
 
 ## Status / 現状
 
-- Updated / 更新日: 2026-12-27
-- Stage / 段階: A food-cost simulator set up for GitHub Pages; the last app feature was added on 2026-07-04, and there are no test files. / GitHub Pages で公開する設定の食費シミュレーター。アプリの機能追加は 2026-07-04 が最後で、テストファイルは無い。
-- Next / 次にやること: Fix CSV export and day counts for months that do not have 30 days, and review open PRs #16, #17 and #18. / 30 日でない月の CSV 出力と日数表示を直し、open の PR #16・#17・#18 を確認する。
+- Updated / 更新日: 2027-01-03
+- Stage / 段階: A food-cost simulator set up for GitHub Pages; the last app feature was added on 2026-07-04, and a few tests exist but do not run in CI yet. / GitHub Pages で公開する設定の食費シミュレーター。アプリの機能追加は 2026-07-04 が最後で、テストは少数あるが CI ではまだ実行していない。
+- Next / 次にやること: Review open PRs #16 and #17, then run the tests in CI. / open の PR #16・#17 を確認し、テストを CI で実行する。
 
 ## Analysis / 分析
 
@@ -71,7 +71,7 @@ Vitest でコンポーネントテストを実行します。
 **手動テスト確認項目:**
 
 1. **カレンダー表示**
-   - [ ] 30日分のセルが表示される
+   - [ ] その月の日数分のセルが表示される
    - [ ] 月タイトル「7月」が表示される
 
 2. **食事選択**
@@ -83,7 +83,7 @@ Vitest でコンポーネントテストを実行します。
 3. **統計計算**
    - [ ] 合計金額が表示される
    - [ ] 1日平均が計算される
-   - [ ] 入力済み日数が「X / 30」で表示される
+   - [ ] 入力済み日数が「X / その月の日数」で表示される
    - [ ] 節約額（ラーメン毎日 vs 実際）が計算される
    - [ ] 食事カテゴリ別の割合が表示される
 
