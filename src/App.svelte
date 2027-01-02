@@ -3,6 +3,7 @@
   import Statistics from './lib/Statistics.svelte'
   import QuickSim from './lib/QuickSim.svelte'
   import LivingCost from './lib/LivingCost.svelte'
+  import { buildMealsCsv } from './lib/mealsCsv.js'
 
   function loadMeals(y, m) {
     try { return JSON.parse(localStorage.getItem(`fs_meals_${y}-${m}`) ?? '{}') } catch { return {} }
@@ -44,7 +45,10 @@
   }
 
   function applySimulation(newMeals) {
-    meals = newMeals
+    // かんたんシミュレーションは 30 日固定なので、短い月では月末を超える分を落とす
+    meals = Object.fromEntries(
+      Object.entries(newMeals).filter(([day]) => Number(day) < totalDays)
+    )
   }
 
   function exportCSV() {
@@ -55,17 +59,7 @@
         return
       }
 
-      const lines = ['日付,カテゴリ,食事,金額,飲み物,飲み物代']
-      for (let day = 0; day < 30; day++) {
-        if (meals[day]) {
-          const { category, item, cost, drink } = meals[day]
-          lines.push(
-            `${month}月${day + 1}日,${category},${item},${cost},${drink?.name ?? ''},${drink?.cost ?? 0}`
-          )
-        }
-      }
-
-      const csv = lines.join('\n')
+      const csv = buildMealsCsv(meals, month, totalDays)
       const blob = new Blob([csv], { type: 'text/csv' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -91,7 +85,7 @@
   <div class="summary-bar">
     <div class="summary-item">
       <span class="summary-label">入力</span>
-      <span class="summary-value">{selectedDays} / 30日</span>
+      <span class="summary-value">{selectedDays} / {totalDays}日</span>
     </div>
     <div class="summary-item">
       <span class="summary-label">合計</span>
