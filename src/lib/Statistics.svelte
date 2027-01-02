@@ -45,9 +45,9 @@
   <div class="stats-grid">
     <div class="stat-card">
       <div class="stat-label">入力済み日数</div>
-      <div class="stat-value">{selectedDays} / 30 日</div>
+      <div class="stat-value">{selectedDays} / {totalDays} 日</div>
       <div class="stat-progress">
-        <div class="progress-bar" style="width: {(selectedDays / 30) * 100}%"></div>
+        <div class="progress-bar" style="width: {(selectedDays / totalDays) * 100}%"></div>
       </div>
     </div>
 
