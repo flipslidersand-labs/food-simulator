@@ -1,6 +1,6 @@
 import { render, cleanup } from '@testing-library/svelte'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App.svelte'
 
 const july = { 0: { category: '外食', item: '7月の記録', cost: 1000 } }
@@ -11,12 +11,16 @@ const shownMeals = () => [...document.querySelectorAll('.meal-name')].map((e) =>
 const selects = () => document.querySelectorAll('.month-display select')
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 6, 15) })
   localStorage.clear()
   localStorage.setItem('fs_meals_2026-7', JSON.stringify(july))
   localStorage.setItem('fs_meals_2026-8', JSON.stringify(august))
   localStorage.setItem('fs_meals_2025-7', JSON.stringify(july2025))
 })
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 function expectAllKept() {
   expect(saved('fs_meals_2026-7')).toEqual(july)
@@ -24,7 +28,7 @@ function expectAllKept() {
   expect(saved('fs_meals_2025-7')).toEqual(july2025)
 }
 
-// 初期表示は 2026年7月
+// 今日を 2026年7月15日にしているので、初期表示は 2026年7月
 test('選択欄で月を行き来しても、どちらの月の記録も残る', async () => {
   const user = userEvent.setup()
   render(App)

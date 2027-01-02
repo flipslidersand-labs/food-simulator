@@ -8,7 +8,7 @@ Release type: `site`
 
 - Updated / 更新日: 2027-01-03
 - Stage / 段階: A food-cost simulator set up for GitHub Pages; the last app feature was added on 2026-07-04, and a small test suite runs in CI. / GitHub Pages で公開する設定の食費シミュレーター。アプリの機能追加は 2026-07-04 が最後で、少数のテストが CI で動く。
-- Next / 次にやること: Package the app for iPhone with Capacitor. / Capacitor で iPhone アプリにする。
+- Next / 次にやること: Run the iPhone app on a real device; so far it has only been checked in the simulator. / iPhone アプリを実機で動かす(確認済みなのはシミュレータまで)。
 
 ## Analysis / 分析
 
@@ -60,6 +60,18 @@ npm run build
 
 `dist/` に本番用ファイルが生成されます。
 
+### iPhone アプリ
+
+画面は Web 版と同じものを [Capacitor](https://capacitorjs.com/) で包んでいます。Node 24 以上と、Xcode の入った Mac が必要です。
+
+```bash
+npm install
+npm run ios:sync   # 画面をビルドして ios/ に入れる(画面を直すたびに実行)
+npx cap open ios   # Xcode で開く
+```
+
+実機で動かすときは、Xcode の Signing & Capabilities で自分の Team を選びます。アイコンの元の絵は `ios/icon.svg` です。
+
 ### テスト
 
 ```bash
@@ -72,7 +84,7 @@ Vitest でコンポーネントテストを実行します。
 
 1. **カレンダー表示**
    - [ ] その月の日数分のセルが表示される
-   - [ ] 月タイトル「7月」が表示される
+   - [ ] 開いた時点の年月が表示される
 
 2. **食事選択**
    - [ ] 日付をクリックすると食事メニューが表示される
@@ -97,6 +109,7 @@ Vitest でコンポーネントテストを実行します。
 
 - **フレームワーク**: Svelte 5
 - **ビルドツール**: Vite
+- **iPhone アプリ**: Capacitor
 - **デプロイ**: GitHub Pages
 
 ## 食事メニュー

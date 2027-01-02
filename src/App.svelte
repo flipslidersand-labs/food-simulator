@@ -4,14 +4,20 @@
   import QuickSim from './lib/QuickSim.svelte'
   import LivingCost from './lib/LivingCost.svelte'
   import { buildMealsCsv } from './domain/mealsCsv.js'
-  import { clampToMonth, daysInMonth, summarizeMeals } from './domain/meals.js'
+  import { clampToMonth, daysInMonth, localDate, summarizeMeals } from './domain/meals.js'
+  import { saveCsv } from './saveFile.js'
   import { loadMeals, saveMeals } from './storage.js'
 
-  let year = 2026
-  let month = 7
+  const today = new Date()
+  let year = today.getFullYear()
+  let month = today.getMonth() + 1
   let meals = loadMeals(year, month)
   let quickSimCost = 0
 
+  // 2024年から来年まで。前後ボタンで範囲の外に出たときも、その年を選択欄に含める
+  $: firstYear = Math.min(2024, year)
+  $: lastYear = Math.max(today.getFullYear() + 1, year)
+  $: years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i)
   $: totalDays = daysInMonth(year, month)
   $: summary = summarizeMeals(meals, totalDays)
   $: saveMeals(year, month, meals)
@@ -41,7 +47,7 @@
     meals = clampToMonth(newMeals, totalDays)
   }
 
-  function exportCSV() {
+  async function exportCSV() {
     try {
       if (summary.selectedDays === 0) {
         alert('まずカレンダーから食事を選んでください')
@@ -49,13 +55,7 @@
       }
 
       const csv = buildMealsCsv(meals, month, totalDays)
-      const blob = new Blob([csv], { type: 'text/csv' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `food-simulator-${new Date().toISOString().split('T')[0]}.csv`
-      a.click()
-      URL.revokeObjectURL(url)
+      await saveCsv(`food-simulator-${localDate(new Date())}.csv`, csv)
     } catch (error) {
       console.error('CSV エクスポート失敗:', error)
       alert('ファイルのダウンロードに失敗しました')
@@ -90,7 +90,7 @@
     <button class="nav-btn" on:click={prevMonth}>‹</button>
     <div class="month-display">
       <select bind:value={year} on:change={() => switchMonth(year, month)}>
-        {#each [2024, 2025, 2026, 2027] as y}
+        {#each years as y}
           <option value={y}>{y}年</option>
         {/each}
       </select>
@@ -134,13 +134,23 @@
   main {
     max-width: 1200px;
     margin: 0 auto;
-    padding-bottom: 40px;
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+  }
+
+  /* iPhone のステータスバーの下に、スクロールした中身が透けないようにする */
+  main::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top);
+    background: #667eea;
+    z-index: 101;
   }
 
   header {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
-    padding: 40px 20px;
+    padding: calc(40px + env(safe-area-inset-top)) 20px 40px;
     text-align: center;
     margin-bottom: 30px;
   }
@@ -157,7 +167,7 @@
 
   .summary-bar {
     position: sticky;
-    top: 0;
+    top: env(safe-area-inset-top);
     z-index: 100;
     display: flex;
     justify-content: center;
@@ -296,6 +306,23 @@
   }
 
   @media (max-width: 640px) {
+    .summary-bar {
+      gap: 8px;
+      justify-content: space-around;
+      padding: 10px 12px;
+    }
+
+    .summary-item {
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      white-space: nowrap;
+    }
+
+    .summary-value {
+      font-size: 16px;
+    }
+
     .header-content h1 {
       font-size: 24px;
     }

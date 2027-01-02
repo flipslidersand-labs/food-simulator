@@ -23,13 +23,17 @@ Versioning: [Semantic Versioning](https://semver.org/)
 - Vitest and Testing Library setup (#2).
 - Static deployment to GitHub Pages.
 - Tests for day counts, CSV export, month switching, category costs and the README price list; they run in CI (#22, #23, #24, #25).
+- iPhone app project built with Capacitor (`ios/`); CSV export opens the share sheet in the app.
 
 ### Changed
+- The app opens on the current month instead of July 2026, and the year list extends to next year.
+- The summary bar no longer wraps on narrow screens.
 - Calculations live in `src/domain/` and persistence in `src/storage.js`; the UI no longer computes totals itself. Saved data keeps the same keys and format.
 - CI and deployment use Node 22 instead of Node 20 (#17).
 - README price list matches the prices used in the app and includes drinks (#25).
 
 ### Fixed
+- The date in the CSV file name uses local time; it was one day behind in the morning in Japan.
 - Day counts and CSV export follow the number of days in the selected month; day 31 is no longer missing from the CSV (#22).
 - Applying the quick simulation to a month shorter than 30 days no longer adds days past the end of the month (#22).
 - Category costs no longer add up again each time a meal changes (#23).
