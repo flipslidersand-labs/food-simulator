@@ -1,5 +1,6 @@
 <script>
   import menus from '../data/menus.json'
+  import { mealCost } from '../domain/meals.js'
 
   export let meals = {}
   export let year = 2026
@@ -40,7 +41,7 @@
           <div class="meal-category">{meals[day].category}</div>
           <div class="meal-name">{meals[day].item}</div>
           <div class="meal-cost">
-            ¥{(meals[day].cost + (meals[day].drink?.cost ?? 0)).toLocaleString()}
+            ¥{mealCost(meals[day]).toLocaleString()}
           </div>
           {#if meals[day].drink}
             <div class="drink-selected">

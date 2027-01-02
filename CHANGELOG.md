@@ -25,6 +25,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 - Tests for day counts, CSV export, month switching, category costs and the README price list; they run in CI (#22, #23, #24, #25).
 
 ### Changed
+- Calculations live in `src/domain/` and persistence in `src/storage.js`; the UI no longer computes totals itself. Saved data keeps the same keys and format.
 - CI and deployment use Node 22 instead of Node 20 (#17).
 - README price list matches the prices used in the app and includes drinks (#25).
 

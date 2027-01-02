@@ -1,39 +1,26 @@
 <script>
   import rentData from '../data/rent.json'
+  import { livingCost } from '../domain/livingCost.js'
+  import { loadLiving, saveLiving } from '../storage.js'
 
   export let calendarCost = 0
   export let quickSimCost = 0
 
-  const _savedLC = (() => {
-    try { return JSON.parse(localStorage.getItem('fs_living') ?? 'null') } catch { return null }
-  })()
-  let selectedRegion = _savedLC
-    ? (rentData.regions.find((r) => r.name === _savedLC.regionName) ?? rentData.regions[5])
-    : rentData.regions[5]
-  let customRent = _savedLC?.customRent ?? null
-  let foodSource = _savedLC?.foodSource ?? 'calendar'
-  let mealsPerDay = _savedLC?.mealsPerDay ?? 3
-  let utilities = _savedLC?.utilities ?? 13000
-  let internet = _savedLC?.internet ?? 8000
-  let misc = _savedLC?.misc ?? 10000
+  const saved = loadLiving()
+  const defaultRegion = rentData.regions.find((r) => r.id === 'national-avg')
+  // 保存済みの記録は地域を名前で持っている
+  let selectedRegion = rentData.regions.find((r) => r.name === saved?.regionName) ?? defaultRegion
+  let customRent = saved?.customRent ?? null
+  let foodSource = saved?.foodSource ?? 'calendar'
+  let mealsPerDay = saved?.mealsPerDay ?? 3
+  let utilities = saved?.utilities ?? 13000
+  let internet = saved?.internet ?? 8000
+  let misc = saved?.misc ?? 10000
 
   $: rent = customRent ?? selectedRegion.rent
-  $: localStorage.setItem(
-    'fs_living',
-    JSON.stringify({ regionName: selectedRegion.name, customRent, foodSource, mealsPerDay, utilities, internet, misc })
-  )
-  $: activeFoodCost = foodSource === 'calendar' ? calendarCost : quickSimCost
-  $: monthlyFood = activeFoodCost * mealsPerDay
-  $: total =
-    rent + monthlyFood + Number(utilities || 0) + Number(internet || 0) + Number(misc || 0)
-
-  $: items = [
-    { name: '家賃', value: rent, color: '#845ef7' },
-    { name: '食費', value: monthlyFood, color: '#51cf66' },
-    { name: '光熱費（電気・ガス・水道）', value: Number(utilities || 0), color: '#ffd43b' },
-    { name: '通信費（スマホ＋ネット）', value: Number(internet || 0), color: '#74c0fc' },
-    { name: '日用品・その他', value: Number(misc || 0), color: '#ff922b' },
-  ]
+  $: saveLiving({ regionName: selectedRegion.name, customRent, foodSource, mealsPerDay, utilities, internet, misc })
+  $: foodCost = foodSource === 'calendar' ? calendarCost : quickSimCost
+  $: ({ monthlyFood, items, total } = livingCost({ rent, foodCost, mealsPerDay, utilities, internet, misc }))
 </script>
 
 <div class="living-cost">

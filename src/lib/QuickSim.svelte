@@ -1,54 +1,19 @@
 <script>
-  import menus from '../data/menus.json'
+  import { SIM_DAYS, avgCosts, buildSimMeals, drinkAvg, simulate } from '../domain/quickSim.js'
+  import { loadQuickSim, saveQuickSim } from '../storage.js'
 
   export let onApply = () => {}
   export let onCostChange = () => {}
 
-  const avgCosts = menus.categories.map((c) => ({
-    name: c.name,
-    color: c.color,
-    avg: Math.round(c.items.reduce((s, i) => s + i.cost, 0) / c.items.length),
-  }))
+  const saved = loadQuickSim()
+  let days = saved?.days ?? { 外食: 5, コンビニ弁当: 10, 自炊: 15 }
+  let drinkDays = saved?.drinkDays ?? 10
 
-  const boughtDrinks = menus.drinks.filter((d) => d.id !== 'home-tea')
-  const drinkAvg = Math.round(
-    boughtDrinks.reduce((s, d) => s + d.cost, 0) / boughtDrinks.length
-  )
-
-  const _savedSim = (() => {
-    try { return JSON.parse(localStorage.getItem('fs_quicksim') ?? 'null') } catch { return null }
-  })()
-  let days = _savedSim?.days ?? { 外食: 5, コンビニ弁当: 10, 自炊: 15 }
-  let drinkDays = _savedSim?.drinkDays ?? 10
-
-  $: totalDays = Object.values(days).reduce((a, b) => a + Number(b || 0), 0)
-  $: totalCost =
-    avgCosts.reduce((s, c) => s + Number(days[c.name] || 0) * c.avg, 0) +
-    Number(drinkDays || 0) * drinkAvg
-  $: allEatOut = 30 * avgCosts.find((c) => c.name === '外食').avg
-  $: savings = allEatOut - totalCost
-  $: overLimit = totalDays > 30
+  $: ({ totalDays, totalCost, savings, overLimit } = simulate(days, drinkDays))
   $: onCostChange(totalCost)
-  $: localStorage.setItem('fs_quicksim', JSON.stringify({ days, drinkDays }))
+  $: saveQuickSim({ days, drinkDays })
 
-  function apply() {
-    const meals = {}
-    let day = 0
-    for (const c of avgCosts) {
-      for (let i = 0; i < Number(days[c.name] || 0) && day < 30; i++, day++) {
-        meals[day] = {
-          category: c.name,
-          item: `${c.name}（平均）`,
-          cost: c.avg,
-        }
-      }
-    }
-    const filledDays = Object.keys(meals)
-    for (let i = 0; i < Math.min(Number(drinkDays || 0), filledDays.length); i++) {
-      meals[filledDays[i]].drink = { name: '飲み物（平均）', cost: drinkAvg }
-    }
-    onApply(meals)
-  }
+  const apply = () => onApply(buildSimMeals(days, drinkDays))
 </script>
 
 <div class="quick-sim">
@@ -65,7 +30,7 @@
           <strong>{c.name}</strong>
           <span class="avg">1食 約¥{c.avg}</span>
         </div>
-        <input type="range" min="0" max="30" bind:value={days[c.name]} />
+        <input type="range" min="0" max={SIM_DAYS} bind:value={days[c.name]} />
         <span class="days-value">{days[c.name]}日</span>
       </div>
     {/each}
@@ -75,19 +40,19 @@
         <strong>飲み物を買う日</strong>
         <span class="avg">1本 約¥{drinkAvg}</span>
       </div>
-      <input type="range" min="0" max="30" bind:value={drinkDays} />
+      <input type="range" min="0" max={SIM_DAYS} bind:value={drinkDays} />
       <span class="days-value">{drinkDays}日</span>
     </div>
   </div>
 
   <div class="sim-result" class:warning={overLimit}>
     {#if overLimit}
-      <p class="over-note">⚠️ 合計 {totalDays} 日になっています（30日以内にしてください）</p>
+      <p class="over-note">⚠️ 合計 {totalDays} 日になっています（{SIM_DAYS}日以内にしてください）</p>
     {:else}
       <div class="result-grid">
         <div class="result-item">
           <div class="result-label">合計日数</div>
-          <div class="result-value">{totalDays} / 30日</div>
+          <div class="result-value">{totalDays} / {SIM_DAYS}日</div>
         </div>
         <div class="result-item">
           <div class="result-label">1ヶ月の食費（1日1食換算）</div>
