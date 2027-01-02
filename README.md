@@ -62,7 +62,7 @@ npm run build
 
 ### iPhone アプリ
 
-画面は Web 版と同じものを [Capacitor](https://capacitorjs.com/) で包んでいます。Node 24 以上と、Xcode の入った Mac が必要です。
+画面は Web 版と同じものを [Capacitor](https://capacitorjs.com/) で包んでいます。Node 24 以上と、Xcode の入った Mac が必要です。対象は iOS 16.0 以上(iPhone 8・iPhone X 以降)です。
 
 ```bash
 npm install

@@ -26,6 +26,7 @@ Versioning: [Semantic Versioning](https://semver.org/)
 - iPhone app project built with Capacitor (`ios/`); CSV export opens the share sheet in the app.
 
 ### Changed
+- The iPhone app's web code is built for iOS 16.0, matching the app's minimum version, so it covers iPhone X.
 - The iPhone app stores data in Preferences (UserDefaults) instead of `localStorage`, which iOS may clear; existing data is carried over on first launch.
 - The app opens on the current month instead of July 2026, and the year list extends to next year.
 - The summary bar no longer wraps on narrow screens.
